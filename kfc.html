@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KFC? 🍗</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    transition: background 0.6s ease;
+    background: linear-gradient(135deg, #ff6b6b, #ffb347);
+  }
+
+  .card {
+    width: min(90%, 520px);
+    padding: 42px 28px;
+    text-align: center;
+    background: rgba(255,255,255,.94);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    position: relative;
+    z-index: 2;
+  }
+
+  .emoji { font-size: 80px; margin-bottom: 8px; animation: bounce 1.5s infinite; }
+  h1 { margin: 8px 0; font-size: clamp(30px, 7vw, 48px); color: #222; }
+  p { color: #666; font-size: 18px; margin-bottom: 30px; }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    min-height: 58px;
+  }
+
+  button {
+    border: 0;
+    padding: 15px 30px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  button:hover { transform: scale(1.08); }
+
+  #yes {
+    background: #e4002b;
+    color: white;
+    box-shadow: 0 8px 20px rgba(228,0,43,.3);
+  }
+
+  #no {
+    background: #ddd;
+    color: #333;
+    position: relative;
+  }
+
+  .sad {
+    background: linear-gradient(135deg, #303952, #596275);
+  }
+
+  .happy {
+    background: linear-gradient(135deg, #ffcf33, #ff6b35);
+  }
+
+  .hidden { display: none; }
+
+  .result {
+    animation: pop .5s ease;
+  }
+
+  .result .big { font-size: 85px; }
+
+  .result h2 {
+    font-size: 38px;
+    margin: 10px 0;
+    color: #e4002b;
+  }
+
+  .result p { color: #444; }
+
+  .retry {
+    background: #222;
+    color: white;
+    margin-top: 8px;
+  }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 18px;
+    top: -30px;
+    z-index: 10;
+    animation: fall linear forwards;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  @media (max-width: 500px) {
+    .buttons { gap: 10px; }
+    button { padding: 14px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div id="question">
+    <div class="emoji">🍗</div>
+    <h1>Pójdziesz ze mną na KFC?</h1>
+    <p>To bardzo ważne pytanie. Kurczak sam się nie zje. 😔</p>
+
+    <div class="buttons">
+      <button id="yes">TAK ❤️</button>
+      <button id="no">NIE 😐</button>
+    </div>
+  </div>
+
+  <div id="sadResult" class="result hidden">
+    <div class="big">😢</div>
+    <h2>O nie...</h2>
+    <p>Kurczak właśnie uronił łzę.</p>
+    <p><b>Naprawdę odmawiasz KFC?!</b> 💔🍗</p>
+    <button class="retry" onclick="location.reload()">Spróbuję jeszcze raz 🔄</button>
+  </div>
+
+  <div id="happyResult" class="result hidden">
+    <div class="big">🍗🎉</div>
+    <h2>WIEDZIAŁEM! 😎</h2>
+    <p>Oficjalnie jesteśmy umówieni na KFC.</p>
+    <p><b>Więcej kurczaka = więcej szczęścia.</b> ❤️</p>
+    <button class="retry" onclick="location.reload()">Jeszcze raz 😏</button>
+  </div>
+</div>
+
+<script>
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const question = document.getElementById("question");
+const sad = document.getElementById("sadResult");
+const happy = document.getElementById("happyResult");
+
+let noClicks = 0;
+
+no.addEventListener("mouseenter", () => {
+  if (noClicks < 4) {
+    const x = (Math.random() - 0.5) * 260;
+    const y = (Math.random() - 0.5) * 120;
+    no.style.transform = `translate(${x}px, ${y}px)`;
+  }
+});
+
+no.addEventListener("click", () => {
+  noClicks++;
+  if (noClicks < 3) {
+    no.textContent = ["Na pewno? 🥺", "Serio?! 😭"][noClicks - 1];
+    no.style.transform = "translate(0,0)";
+  } else {
+    question.classList.add("hidden");
+    sad.classList.remove("hidden");
+    document.body.classList.add("sad");
+  }
+});
+
+yes.addEventListener("click", () => {
+  question.classList.add("hidden");
+  happy.classList.remove("hidden");
+  document.body.classList.add("happy");
+  confetti();
+});
+
+function confetti() {
+  const symbols = ["🍗", "❤️", "🎉", "✨", "🍟"];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDuration = (2 + Math.random() * 3) + "s";
+    el.style.animationDelay = Math.random() * .8 + "s";
+    el.style.fontSize = (14 + Math.random() * 20) + "px";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5500);
+  }
+}
+</script>
+</body>
+</html>
